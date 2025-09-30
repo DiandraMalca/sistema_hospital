@@ -1,14 +1,29 @@
 package org.jcr.entidades;
+
+import lombok.Getter;
+import lombok.NonNull;
+import lombok.ToString;
+
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 
+@Getter
+@ToString(onlyExplicitlyIncluded = true)
 public class Departamento implements Serializable {
+
+    @NonNull
+    @ToString.Include
     private final String nombre;
+
+    @NonNull
+    @ToString.Include
     private final EspecialidadMedica especialidad;
+
     private Hospital hospital;
+
     private final List<Medico> medicos = new ArrayList<>();
     private final List<Sala> salas = new ArrayList<>();
 
@@ -17,28 +32,8 @@ public class Departamento implements Serializable {
         this.especialidad = Objects.requireNonNull(especialidad, "La especialidad no puede ser nula");
     }
 
-    public String getNombre() {
-        return nombre;
-    }
-
-    public EspecialidadMedica getEspecialidad() {
-        return especialidad;
-    }
-
-    public Hospital getHospital() {
-        return hospital;
-    }
-
     public void setHospital(Hospital hospital) {
-        if (this.hospital != hospital) {
-            if (this.hospital != null) {
-                this.hospital.getInternalDepartamentos().remove(this);
-            }
-            this.hospital = hospital;
-            if (hospital != null) {
-                hospital.getInternalDepartamentos().add(this);
-            }
-        }
+        this.hospital = hospital;
     }
 
     public void agregarMedico(Medico medico) {
@@ -48,27 +43,17 @@ public class Departamento implements Serializable {
         }
     }
 
-    public Sala crearSala(String numero, String tipo) {
+    public void crearSala(String numero, String tipo) {
         Sala sala = new Sala(numero, tipo, this);
         salas.add(sala);
-        return sala;
     }
 
-    public List<Medico> getMedicos() {
-        return Collections.unmodifiableList(medicos);
+    public List<Medico> getInternalMedicos() {
+        return medicos;
     }
 
-    public List<Sala> getSalas() {
-        return Collections.unmodifiableList(salas);
-    }
-
-    @Override
-    public String toString() {
-        return "Departamento{" +
-                "nombre='" + nombre + '\'' +
-                ", especialidad=" + especialidad.getDescripcion() +
-                ", hospital=" + (hospital != null ? hospital.getNombre() : "null") +
-                '}';
+    public List<Sala> getInternalSalas() {
+        return salas;
     }
 
     private String validarString(String valor, String mensajeError) {

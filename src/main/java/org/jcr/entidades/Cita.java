@@ -1,75 +1,68 @@
 package org.jcr.entidades;
+
+import lombok.Getter;
+import lombok.Setter;
+import lombok.ToString;
+import lombok.NonNull;
+import lombok.RequiredArgsConstructor;
+
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.Map;
-import java.util.Objects;
 
+@Getter
+@RequiredArgsConstructor
+@ToString(onlyExplicitlyIncluded = true)
 public class Cita implements Serializable {
+
+    @NonNull
+    @ToString.Include(name = "paciente", rank = 1)
     private final Paciente paciente;
+
+    @NonNull
+    @ToString.Include(name = "medico", rank = 2)
     private final Medico medico;
+
+    @NonNull
+    @ToString.Include(name = "sala", rank = 3)
     private final Sala sala;
+
+    @NonNull
+    @ToString.Include(rank = 4)
     private final LocalDateTime fechaHora;
+
+    @NonNull
+    @ToString.Include(rank = 6)
     private final BigDecimal costo;
-    private EstadoCita estado;
-    private String observaciones;
 
-    public Cita(Paciente paciente, Medico medico, Sala sala, LocalDateTime fechaHora, BigDecimal costo) {
-        this.paciente = Objects.requireNonNull(paciente, "El paciente no puede ser nulo");
-        this.medico = Objects.requireNonNull(medico, "El médico no puede ser nulo");
-        this.sala = Objects.requireNonNull(sala, "La sala no puede ser nula");
-        this.fechaHora = Objects.requireNonNull(fechaHora, "La fecha y hora no pueden ser nulas");
-        this.costo = Objects.requireNonNull(costo, "El costo no puede ser nulo");
-        this.estado = EstadoCita.PROGRAMADA;
-        this.observaciones = "";
+    @Setter
+    @NonNull
+    @ToString.Include(name = "estado", rank = 5)
+    private EstadoCita estado = EstadoCita.PROGRAMADA;
+
+    @Setter
+    private String observaciones = "";
+
+    // Metodos para incluir en el toString
+    @ToString.Include(name = "paciente", rank = 1)
+    private String pacienteNombre() {
+        return paciente.getNombreCompleto();
     }
 
-    public Paciente getPaciente() {
-        return paciente;
+    @ToString.Include(name = "medico", rank = 2)
+    private String medicoNombre() {
+        return medico.getNombreCompleto();
     }
 
-    public Medico getMedico() {
-        return medico;
+    @ToString.Include(name = "sala", rank = 3)
+    private String salaNumero() {
+        return sala.getNumero();
     }
 
-    public Sala getSala() {
-        return sala;
-    }
-
-    public LocalDateTime getFechaHora() {
-        return fechaHora;
-    }
-
-    public BigDecimal getCosto() {
-        return costo;
-    }
-
-    public EstadoCita getEstado() {
-        return estado;
-    }
-
-    public void setEstado(EstadoCita estado) {
-        this.estado = Objects.requireNonNull(estado, "El estado no puede ser nulo");
-    }
-
-    public String getObservaciones() {
-        return observaciones;
-    }
-
-    public void setObservaciones(String observaciones) {
-        this.observaciones = observaciones != null ? observaciones : "";
-    }
-
-    @Override
-    public String toString() {
-        return "Cita{" +
-                "paciente=" + paciente.getNombreCompleto() +
-                ", medico=" + medico.getNombreCompleto() +
-                ", sala=" + sala.getNumero() +
-                ", fechaHora=" + fechaHora +
-                ", estado=" + estado.getDescripcion() +
-                ", costo=" + costo +
-                '}';
+    @ToString.Include(name = "estado", rank = 5)
+    private String estadoDescripcion() {
+        return estado.getDescripcion();
     }
 
     public String toCsvString() {
@@ -80,13 +73,13 @@ public class Cita implements Serializable {
                 fechaHora.toString(),
                 costo.toString(),
                 estado.name(),
-                observaciones.replaceAll(",", ";"));
+                observaciones != null ? observaciones.replaceAll(",", ";") : "");
     }
 
     public static Cita fromCsvString(String csvString,
-                                     Map<String, Paciente> pacientes,
-                                     Map<String, Medico> medicos,
-                                     Map<String, Sala> salas) throws CitaException {
+            Map<String, Paciente> pacientes,
+            Map<String, Medico> medicos,
+            Map<String, Sala> salas) throws CitaException {
         String[] values = csvString.split(",");
         if (values.length != 7) {
             throw new CitaException("Formato de CSV inválido para Cita: " + csvString);

@@ -1,34 +1,38 @@
 package org.jcr.entidades;
+
+import lombok.Getter;
+import lombok.ToString;
+import lombok.NonNull;
+import lombok.RequiredArgsConstructor;
+
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 
+@Getter
+@RequiredArgsConstructor
+@ToString(onlyExplicitlyIncluded = true)
 public class Hospital implements Serializable {
+
+    @NonNull
+    @ToString.Include
     private final String nombre;
+
+    @NonNull
+    @ToString.Include
     private final String direccion;
+
+    @NonNull
+    @ToString.Include
     private final String telefono;
+
+    @ToString.Include
     private final List<Departamento> departamentos = new ArrayList<>();
+
+    @ToString.Include
     private final List<Paciente> pacientes = new ArrayList<>();
-
-    public Hospital(String nombre, String direccion, String telefono) {
-        this.nombre = validarString(nombre, "El nombre del hospital no puede ser nulo ni vacío");
-        this.direccion = validarString(direccion, "La dirección no puede ser nula ni vacía");
-        this.telefono = validarString(telefono, "El teléfono no puede ser nulo ni vacío");
-    }
-
-    public String getNombre() {
-        return nombre;
-    }
-
-    public String getDireccion() {
-        return direccion;
-    }
-
-    public String getTelefono() {
-        return telefono;
-    }
 
     public void agregarDepartamento(Departamento departamento) {
         if (departamento != null && !departamentos.contains(departamento)) {
@@ -58,15 +62,6 @@ public class Hospital implements Serializable {
 
     List<Paciente> getInternalPacientes() {
         return pacientes;
-    }
-
-    @Override
-    public String toString() {
-        return "Hospital{" +
-                "nombre='" + nombre + '\'' +
-                ", direccion='" + direccion + '\'' +
-                ", telefono='" + telefono + '\'' +
-                '}';
     }
 
     private String validarString(String valor, String mensajeError) {

@@ -74,7 +74,8 @@ public class Main {
         return hospital;
     }
 
-    private static void crearSalasPorDepartamento(Departamento cardiologia, Departamento pediatria, Departamento traumatologia) {
+    private static void crearSalasPorDepartamento(Departamento cardiologia, Departamento pediatria,
+            Departamento traumatologia) {
         // Salas de Cardiología
         cardiologia.crearSala("CARD-101", "Consultorio");
         cardiologia.crearSala("CARD-102", "Quirófano");
@@ -160,7 +161,8 @@ public class Main {
         return pacientes;
     }
 
-    private static void configurarHistoriasClinicas(Paciente pacienteCardiaco, Paciente pacientePediatrico, Paciente pacienteTraumatologico) {
+    private static void configurarHistoriasClinicas(Paciente pacienteCardiaco, Paciente pacientePediatrico,
+            Paciente pacienteTraumatologico) {
         // Historia clínica del paciente cardíaco
         pacienteCardiaco.getHistoriaClinica().agregarDiagnostico("Hipertensión arterial");
         pacienteCardiaco.getHistoriaClinica().agregarTratamiento("Enalapril 10mg");
@@ -178,7 +180,8 @@ public class Main {
 
     // ===== GESTIÓN DE CITAS =====
 
-    private static void programarCitas(CitaManager citaManager, List<Medico> medicos, List<Paciente> pacientes, Hospital hospital) throws CitaException {
+    private static void programarCitas(CitaManager citaManager, List<Medico> medicos, List<Paciente> pacientes,
+            Hospital hospital) throws CitaException {
         System.out.println("Programando citas médicas...");
 
         // Obtener salas por especialidad
@@ -193,8 +196,7 @@ public class Main {
                 obtenerMedicoPorEspecialidad(medicos, EspecialidadMedica.CARDIOLOGIA),
                 salasPorEspecialidad.get(EspecialidadMedica.CARDIOLOGIA),
                 fechaBase.withHour(10).withMinute(0),
-                new BigDecimal("150000.00")
-        );
+                new BigDecimal("150000.00"));
         citaCardiologica.setObservaciones("Paciente con antecedentes de hipertensión");
         citaCardiologica.setEstado(EstadoCita.COMPLETADA);
 
@@ -204,8 +206,7 @@ public class Main {
                 obtenerMedicoPorEspecialidad(medicos, EspecialidadMedica.PEDIATRIA),
                 salasPorEspecialidad.get(EspecialidadMedica.PEDIATRIA),
                 fechaBase.plusDays(1).withHour(14).withMinute(30),
-                new BigDecimal("80000.00")
-        );
+                new BigDecimal("80000.00"));
         citaPediatrica.setObservaciones("Control de rutina - vacunas");
         citaPediatrica.setEstado(EstadoCita.EN_CURSO);
 
@@ -215,8 +216,7 @@ public class Main {
                 obtenerMedicoPorEspecialidad(medicos, EspecialidadMedica.TRAUMATOLOGIA),
                 salasPorEspecialidad.get(EspecialidadMedica.TRAUMATOLOGIA),
                 fechaBase.plusDays(2).withHour(9).withMinute(15),
-                new BigDecimal("120000.00")
-        );
+                new BigDecimal("120000.00"));
         citaTraumatologica.setObservaciones("Seguimiento post-fractura");
 
         System.out.println("Programadas 3 citas médicas exitosamente\n");
@@ -283,7 +283,8 @@ public class Main {
         for (Paciente paciente : hospital.getPacientes()) {
             System.out.println(paciente);
             HistoriaClinica historia = paciente.getHistoriaClinica();
-            System.out.println("  Historia: " + historia.getNumeroHistoria() + " | Edad: " + paciente.getEdad() + " años");
+            System.out.println(
+                    "  Historia: " + historia.getNumeroHistoria() + " | Edad: " + paciente.getEdad() + " años");
 
             if (!historia.getDiagnosticos().isEmpty()) {
                 System.out.println("  Diagnósticos: " + historia.getDiagnosticos());
@@ -319,7 +320,8 @@ public class Main {
 
     // ===== PERSISTENCIA DE DATOS =====
 
-    private static void probarPersistencia(CitaManager citaManager, List<Paciente> pacientes, List<Medico> medicos, Hospital hospital) {
+    private static void probarPersistencia(CitaManager citaManager, List<Paciente> pacientes, List<Medico> medicos,
+            Hospital hospital) {
         System.out.println("===== PRUEBA DE PERSISTENCIA =====");
 
         try {
@@ -379,7 +381,8 @@ public class Main {
 
     // ===== PRUEBAS DE VALIDACIÓN =====
 
-    private static void ejecutarPruebasValidacion(CitaManager citaManager, List<Medico> medicos, List<Paciente> pacientes, Hospital hospital) {
+    private static void ejecutarPruebasValidacion(CitaManager citaManager, List<Medico> medicos,
+            List<Paciente> pacientes, Hospital hospital) {
         System.out.println("===== PRUEBAS DE VALIDACIÓN =====");
 
         Paciente pacientePrueba = pacientes.get(0);
@@ -398,7 +401,8 @@ public class Main {
         System.out.println();
     }
 
-    private static void probarValidacionFechaPasado(CitaManager citaManager, Paciente paciente, Medico medico, Sala sala) {
+    private static void probarValidacionFechaPasado(CitaManager citaManager, Paciente paciente, Medico medico,
+            Sala sala) {
         try {
             citaManager.programarCita(paciente, medico, sala,
                     LocalDateTime.of(2020, 1, 1, 10, 0),
@@ -409,7 +413,8 @@ public class Main {
         }
     }
 
-    private static void probarValidacionCostoNegativo(CitaManager citaManager, Paciente paciente, Medico medico, Sala sala) {
+    private static void probarValidacionCostoNegativo(CitaManager citaManager, Paciente paciente, Medico medico,
+            Sala sala) {
         try {
             citaManager.programarCita(paciente, medico, sala,
                     LocalDateTime.of(2025, 3, 1, 10, 0),
@@ -420,7 +425,8 @@ public class Main {
         }
     }
 
-    private static void probarValidacionEspecialidadIncompatible(CitaManager citaManager, Paciente paciente, List<Medico> medicos, Hospital hospital) {
+    private static void probarValidacionEspecialidadIncompatible(CitaManager citaManager, Paciente paciente,
+            List<Medico> medicos, Hospital hospital) {
         try {
             // Intentar programar cardiólogo en sala de pediatría
             Medico cardiologo = obtenerMedicoPorEspecialidad(medicos, EspecialidadMedica.CARDIOLOGIA);
